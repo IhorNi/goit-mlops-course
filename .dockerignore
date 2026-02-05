@@ -1,0 +1,7 @@
+.venv/
+.git/
+.idea/
+*.log
+.env
+uv.lock
+scripts/
