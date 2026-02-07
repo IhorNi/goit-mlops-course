@@ -2,7 +2,7 @@ data "terraform_remote_state" "vpc" {
   backend = "s3"
 
   config = {
-    bucket  = "mlops-tfstate-ihornikolskyi"
+    bucket  = "mlops-tfstate-iniko"
     key     = "vpc/terraform.tfstate"
     region  = "us-east-1"
     profile = "default"
