@@ -108,6 +108,21 @@ install_terraform() {
     log "Terraform installed: $(terraform --version | head -1)"
 }
 
+# --------------- Helm ---------------
+
+install_helm() {
+    if command_exists helm; then
+        log "Helm is already installed: $(helm version --short)"
+        return
+    fi
+
+    log "Installing Helm..."
+    curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash > /dev/null 2>&1
+
+    command_exists helm || error_exit "Helm installation failed."
+    log "Helm installed: $(helm version --short)"
+}
+
 # --------------- version summary ---------------
 
 print_versions() {
@@ -126,6 +141,10 @@ print_versions() {
         log "  Terraform:       $(terraform --version | head -1)"
     fi
 
+    if command_exists helm; then
+        log "  Helm:            $(helm version --short)"
+    fi
+
     log "========================================"
 }
 
@@ -138,6 +157,7 @@ main() {
     install_python
     install_awscli
     install_terraform
+    install_helm
 
     print_versions
 

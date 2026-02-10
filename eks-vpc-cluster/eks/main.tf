@@ -30,19 +30,19 @@ module "eks" {
   }
 
   eks_managed_node_group_defaults = {
-    instance_types = ["t3.micro"]
+    instance_types = ["t3.small"]
   }
 
   eks_managed_node_groups = {
     node_group_1 = {
-      instance_types = ["t3.micro"]
+      instance_types = ["t3.small"]
       min_size       = 1
       max_size       = 2
       desired_size   = 1
     }
 
     node_group_2 = {
-      instance_types = ["t3.micro"]
+      instance_types = ["t3.small"]
       min_size       = 1
       max_size       = 2
       desired_size   = 1

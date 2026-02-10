@@ -37,6 +37,13 @@ terraform init
 terraform apply
 ```
 
+**4. Розгортання ArgoCD:**
+```bash
+cd ../../argocd
+terraform init
+terraform apply
+```
+
 ### Підключення до EKS кластера
 
 ```bash
@@ -52,10 +59,49 @@ ip-10-0-2-105.ec2.internal   Ready    <none>   3m28s   v1.31.13-eks-ecaa3a6
 ip-10-0-4-158.ec2.internal   Ready    <none>   3m10s   v1.31.13-eks-ecaa3a6
 ```
 
+### Доступ до ArgoCD
+
+Після успішного `terraform apply`:
+
+1. Перевірте, що pod'и працюють:
+```bash
+kubectl get pods -n infra-tools
+```
+
+```
+NAME                                                READY   STATUS    RESTARTS   AGE
+argocd-application-controller-0                     1/1     Running   0          3m13s
+argocd-applicationset-controller-5cb8fdf696-kxmc6   1/1     Running   0          3m14s
+argocd-dex-server-54c8479757-tlhq7                  1/1     Running   0          3m14s
+argocd-notifications-controller-84b6b6bd94-z8926    1/1     Running   0          3m14s
+argocd-redis-5df666d7dd-l2vtl                       1/1     Running   0          3m15s
+argocd-repo-server-564b5c559f-rmj9z                 1/1     Running   0          3m14s
+argocd-server-7cbd748975-jpg8p                      1/1     Running   0          3m14s
+```
+
+2. Отримайте пароль для входу:
+```bash
+kubectl -n infra-tools get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d
+```
+
+3. Відкрийте доступ через port-forward:
+```bash
+kubectl port-forward svc/argocd-server -n infra-tools 8080:80
+```
+
+4. У браузері відкрийте: http://localhost:8080
+
+5. Увійдіть:
+   - **username:** `admin`
+   - **password:** те, що отримали на кроці 2
+
 ### Видалення інфраструктури
 
 ```bash
-cd eks-vpc-cluster/eks
+cd argocd
+terraform destroy
+
+cd ../eks-vpc-cluster/eks
 terraform destroy
 
 cd ../vpc
@@ -65,5 +111,6 @@ cd ../storage
 aws s3 rm s3://bucket-name --recursive
 aws s3api delete-object --bucket bucket-name --key "eks/terraform.tfstate" --version-id "null"
 aws s3api delete-object --bucket bucket-name --key "vpc/terraform.tfstate" --version-id "null"
+aws s3api delete-object --bucket bucket-name --key "argocd/terraform.tfstate" --version-id "null"
 terraform destroy
 ```
