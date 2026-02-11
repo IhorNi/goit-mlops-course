@@ -89,11 +89,63 @@ kubectl -n infra-tools get secret argocd-initial-admin-secret -o jsonpath="{.dat
 kubectl port-forward svc/argocd-server -n infra-tools 8080:80
 ```
 
-4. У браузері відкрийте: http://localhost:8080
-
+4. У браузері відкрийте: http://localhost:8080 ![argo_landing.png](assets/argo.png)
 5. Увійдіть:
    - **username:** `admin`
    - **password:** те, що отримали на кроці 2
+
+### Перевірка деплою MLflow через ArgoCD
+
+Після того як ArgoCD працює, ApplicationSet автоматично підхоплює маніфести з Git-репозиторію:
+
+**Git-репозиторій з маніфестами:** https://github.com/IhorNi/goit-mlops-argo
+
+1. Перевірте, що ApplicationSet створений:
+```bash
+kubectl -n infra-tools get applicationsets
+```
+
+2. Перевірте, що Applications створені:
+```bash
+kubectl -n infra-tools get applications
+```
+
+```
+NAME             SYNC STATUS   HEALTH STATUS
+mlflow           Synced        Healthy
+ns-application   Synced        Healthy
+ns-infra-tools   Synced        Healthy
+```
+
+3. Перевірте, що pod'и MLflow запущені:
+```bash
+kubectl get pods -n application
+```
+
+```
+NAME                               READY   STATUS    RESTARTS   AGE
+mlflow-minio-8665d48665-wrlxb      1/1     Running   0          2m
+mlflow-postgresql-0                1/1     Running   0          2m
+mlflow-run-59ccc9bdd4-qc6gq        1/1     Running   0          2m
+mlflow-tracking-85fcd75bd4-spjnb   1/1     Running   0          2m
+```
+
+4. Отримайте облікові дані MLflow:
+```bash
+kubectl -n application get secret mlflow-tracking -o jsonpath='{.data.admin-user}' | base64 -d; echo
+kubectl -n application get secret mlflow-tracking -o jsonpath='{.data.admin-password}' | base64 -d; echo
+```
+
+5. Відкрийте доступ через port-forward:
+```bash
+kubectl port-forward svc/mlflow-tracking -n application 5000:5000
+```
+
+6. У браузері відкрийте: http://localhost:5000
+7. Увійдіть з обліковими даними, отриманими на кроці 4
+![mlflow.png](assets/mlflow.png)
+![argo-2.png](assets/argo-2.png)
+
 
 ### Видалення інфраструктури
 
@@ -108,9 +160,9 @@ cd ../vpc
 terraform destroy
 
 cd ../storage
-aws s3 rm s3://bucket-name --recursive
-aws s3api delete-object --bucket bucket-name --key "eks/terraform.tfstate" --version-id "null"
-aws s3api delete-object --bucket bucket-name --key "vpc/terraform.tfstate" --version-id "null"
-aws s3api delete-object --bucket bucket-name --key "argocd/terraform.tfstate" --version-id "null"
+aws s3 rm s3://mlops-tfstate-iniko --recursive
+aws s3api delete-object --bucket mlops-tfstate-iniko --key "eks/terraform.tfstate" --version-id "null"
+aws s3api delete-object --bucket mlops-tfstate-iniko --key "vpc/terraform.tfstate" --version-id "null"
+aws s3api delete-object --bucket mlops-tfstate-iniko --key "argocd/terraform.tfstate" --version-id "null"
 terraform destroy
 ```

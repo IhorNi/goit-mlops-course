@@ -39,3 +39,15 @@ variable "argocd_chart_version" {
  type    = string
  default   = "v7.7.5"
 }
+
+variable "app_repo_url" {
+  description = "Публічний Git-репозиторій з маніфестами"
+  type        = string
+  default     = "https://github.com/IhorNi/goit-mlops-argo.git"
+}
+
+variable "app_repo_branch" {
+  description = "Гілка"
+  type        = string
+  default     = "master"
+}
