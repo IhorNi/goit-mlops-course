@@ -41,6 +41,7 @@ terraform apply
 ```bash
 cd ../../argocd
 terraform init
+terraform apply -target=kubernetes_namespace.argo -target=helm_release.argo
 terraform apply
 ```
 
