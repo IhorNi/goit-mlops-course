@@ -1,0 +1,47 @@
+stages:
+  - retrain
+  - build
+  - deploy
+
+retrain-model:
+  stage: retrain
+  image: python:3.11-slim
+  script:
+    - pip install -r model/requirements.txt
+    - python model/train.py
+  artifacts:
+    paths:
+      - model/model.onnx
+      - model/reference_data.json
+      - model/model.sha256
+    expire_in: 1 hour
+  when: manual
+
+build-and-push:
+  stage: build
+  image: docker:latest
+  services:
+    - docker:dind
+  dependencies:
+    - retrain-model
+  before_script:
+    - apk add --no-cache aws-cli
+    - aws ecr get-login-password --region $AWS_DEFAULT_REGION | docker login --username AWS --password-stdin $ECR_REGISTRY
+  script:
+    - docker build -t $ECR_REGISTRY/aiops-quality-project:$CI_COMMIT_SHORT_SHA .
+    - docker push $ECR_REGISTRY/aiops-quality-project:$CI_COMMIT_SHORT_SHA
+
+update-helm:
+  stage: deploy
+  image: alpine:latest
+  dependencies:
+    - build-and-push
+  before_script:
+    - apk add --no-cache git sed
+    - git config user.email "ci@gitlab.com"
+    - git config user.name "GitLab CI"
+  script:
+    - sed -i "s|tag:.*|tag: \"$CI_COMMIT_SHORT_SHA\"|" helm/values.yaml
+    - git add helm/values.yaml
+    - git commit -m "chore: update image tag to $CI_COMMIT_SHORT_SHA"
+    - git push https://gitlab-ci-token:${CI_JOB_TOKEN}@gitlab.com/${CI_PROJECT_PATH}.git HEAD:$CI_COMMIT_REF_NAME
