@@ -11,8 +11,8 @@ retrain-model:
   variables:
     MLFLOW_TRACKING_URI: "http://mlflow.application.svc.cluster.local:5000"
     MLFLOW_S3_ENDPOINT_URL: "http://minio.application.svc.cluster.local:9000"
-    AWS_ACCESS_KEY_ID: "minio"
-    AWS_SECRET_ACCESS_KEY: "minio123"
+    AWS_ACCESS_KEY_ID: $MINIO_ACCESS_KEY_ID
+    AWS_SECRET_ACCESS_KEY: $MINIO_SECRET_ACCESS_KEY
     PUSHGATEWAY_URL: "http://pushgateway-prometheus-pushgateway.monitoring.svc.cluster.local:9091"
   script:
     - pip install -r model/requirements.txt
