@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 import onnxruntime as ort
 import requests as http_requests
-from alibi_detect.cd import KSTest
+from alibi_detect.cd import KSDrift
 from fastapi import FastAPI
 from prometheus_client import Counter, Histogram, generate_latest
 from pydantic import BaseModel
@@ -37,7 +37,7 @@ DRIFT_COUNT = Counter("drift_detected_total", "Total drift detections")
 app = FastAPI(title="AIOps Quality Project")
 
 session: ort.InferenceSession = None
-drift_detector: KSTest = None
+drift_detector: KSDrift = None
 feature_buffer: list[list[float]] = []
 
 
@@ -62,7 +62,7 @@ def startup():
     with open(REFERENCE_DATA_PATH) as f:
         reference_data = np.array(json.load(f), dtype=np.float32)
 
-    drift_detector = KSTest(x_ref=reference_data, p_val=0.05)
+    drift_detector = KSDrift(x_ref=reference_data, p_val=0.05)
     logger.info("Drift detector ініціалізовано (reference samples=%d)", len(reference_data))
 
 
