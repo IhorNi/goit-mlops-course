@@ -38,10 +38,7 @@ build-and-push:
   dependencies:
     - retrain-model
   script:
-    - /kaniko/executor
-      --context "${CI_PROJECT_DIR}"
-      --dockerfile "${CI_PROJECT_DIR}/Dockerfile"
-      --destination "${ECR_REGISTRY}/aiops-quality-project:${CI_COMMIT_SHORT_SHA}"
+    - /kaniko/executor --context "${CI_PROJECT_DIR}" --dockerfile "${CI_PROJECT_DIR}/Dockerfile" --destination "${ECR_REGISTRY}/aiops-quality-project:${CI_COMMIT_SHORT_SHA}"
 
 update-helm:
   stage: deploy
@@ -54,7 +51,7 @@ update-helm:
     - git config user.email "ci@gitlab.com"
     - git config user.name "GitLab CI"
   script:
-    - sed -i "s|tag:.*|tag: \"$CI_COMMIT_SHORT_SHA\"|" helm/values.yaml
-    - git add helm/values.yaml
-    - git commit -m "ci: update image tag to $CI_COMMIT_SHORT_SHA"
-    - git push https://gitlab-ci-token:${CI_JOB_TOKEN}@gitlab.com/${CI_PROJECT_PATH}.git HEAD:$CI_COMMIT_REF_NAME
+    - 'sed -i "s|tag:.*|tag: \"$CI_COMMIT_SHORT_SHA\"|" helm/values.yaml'
+    - 'git add helm/values.yaml'
+    - 'git commit -m "ci: update image tag to $CI_COMMIT_SHORT_SHA"'
+    - 'git push https://gitlab-ci-token:${CI_JOB_TOKEN}@gitlab.com/${CI_PROJECT_PATH}.git HEAD:$CI_COMMIT_REF_NAME'
