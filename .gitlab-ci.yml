@@ -6,6 +6,14 @@ stages:
 retrain-model:
   stage: retrain
   image: python:3.11-slim
+  tags:
+    - eks
+  variables:
+    MLFLOW_TRACKING_URI: "http://mlflow.application.svc.cluster.local:5000"
+    MLFLOW_S3_ENDPOINT_URL: "http://minio.application.svc.cluster.local:9000"
+    AWS_ACCESS_KEY_ID: "minio"
+    AWS_SECRET_ACCESS_KEY: "minio123"
+    PUSHGATEWAY_URL: "http://pushgateway-prometheus-pushgateway.monitoring.svc.cluster.local:9091"
   script:
     - pip install -r model/requirements.txt
     - python model/train.py
@@ -15,27 +23,32 @@ retrain-model:
       - model/reference_data.json
       - model/model.sha256
     expire_in: 1 hour
-  when: manual
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "trigger"'
+      when: always
+    - when: manual
 
 build-and-push:
   stage: build
-  image: docker:latest
-  services:
-    - docker:dind
+  image:
+    name: gcr.io/kaniko-project/executor:v1.24.0-debug
+    entrypoint: [""]
+  tags:
+    - eks
   dependencies:
     - retrain-model
-  before_script:
-    - apk add --no-cache aws-cli
-    - aws ecr get-login-password --region $AWS_DEFAULT_REGION | docker login --username AWS --password-stdin $ECR_REGISTRY
   script:
-    - docker build -t $ECR_REGISTRY/aiops-quality-project:$CI_COMMIT_SHORT_SHA .
-    - docker push $ECR_REGISTRY/aiops-quality-project:$CI_COMMIT_SHORT_SHA
+    - /kaniko/executor
+      --context "${CI_PROJECT_DIR}"
+      --dockerfile "${CI_PROJECT_DIR}/Dockerfile"
+      --destination "${ECR_REGISTRY}/aiops-quality-project:${CI_COMMIT_SHORT_SHA}"
 
 update-helm:
   stage: deploy
   image: alpine:latest
-  dependencies:
-    - build-and-push
+  tags:
+    - eks
+  dependencies: []
   before_script:
     - apk add --no-cache git sed
     - git config user.email "ci@gitlab.com"
@@ -43,5 +56,5 @@ update-helm:
   script:
     - sed -i "s|tag:.*|tag: \"$CI_COMMIT_SHORT_SHA\"|" helm/values.yaml
     - git add helm/values.yaml
-    - git commit -m "chore: update image tag to $CI_COMMIT_SHORT_SHA"
+    - git commit -m "ci: update image tag to $CI_COMMIT_SHORT_SHA"
     - git push https://gitlab-ci-token:${CI_JOB_TOKEN}@gitlab.com/${CI_PROJECT_PATH}.git HEAD:$CI_COMMIT_REF_NAME

@@ -29,6 +29,18 @@ spec:
             - name: {{ $key }}
               value: {{ $value | quote }}
             {{- end }}
+            {{- if .Values.gitlabSecret.enabled }}
+            - name: GITLAB_TRIGGER_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.gitlabSecret.secretName }}
+                  key: GITLAB_TRIGGER_TOKEN
+            - name: GITLAB_PROJECT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.gitlabSecret.secretName }}
+                  key: GITLAB_PROJECT_ID
+            {{- end }}
           livenessProbe:
             httpGet:
               path: /health

@@ -11,9 +11,11 @@ service:
 
 env:
   DRIFT_SAMPLE_SIZE: "50"
-  GITLAB_TRIGGER_TOKEN: ""
-  GITLAB_PROJECT_ID: ""
   GITLAB_REF: "final-project"
+
+gitlabSecret:
+  enabled: true
+  secretName: gitlab-trigger-secret
 
 resources:
   requests:
