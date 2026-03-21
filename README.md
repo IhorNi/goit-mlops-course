@@ -435,15 +435,9 @@ kubectl port-forward svc/prometheus-operator-grafana -n monitoring 3000:80
 
 ![loki_2.png](assets/loki_2.png)
 
-### Метрики (Prometheus)
+### Дашборд з метриками (Prometheus)
 
-В Explore оберіть **Prometheus** datasource:
-
-| Метрика | Запит |
-|---------|-------|
-| Request rate | `rate(inference_requests_total[5m])` |
-| Latency p95 | `histogram_quantile(0.95, rate(inference_latency_seconds_bucket[5m]))` |
-| Drift events | `drift_detected_total` |
+![grafana.png](assets/grafana.png)
 
 ---
 
