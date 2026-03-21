@@ -10,6 +10,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 import mlflow
+import mlflow.onnx
 import mlflow.sklearn
 from prometheus_client import CollectorRegistry, Gauge, push_to_gateway
 from sklearn.datasets import load_iris
@@ -170,9 +171,17 @@ class Trainer:
         logger.info("Референсні дані збережено: %s", REFERENCE_DATA_PATH)
 
         with mlflow.start_run(experiment_id=self.experiment_id, run_id=best_result.run_id):
-            mlflow.log_artifact(str(MODEL_PATH))
+            import onnx
+            onnx_model_proto = onnx.load(str(MODEL_PATH))
+            mlflow.onnx.log_model(onnx_model_proto, artifact_path="model")
             mlflow.log_artifact(str(REFERENCE_DATA_PATH))
             mlflow.log_artifact(str(CHECKSUM_PATH))
+
+            model_uri = f"runs:/{best_result.run_id}/model"
+            mv = mlflow.register_model(model_uri, "iris-classifier")
+            client = mlflow.MlflowClient()
+            client.set_registered_model_alias("iris-classifier", "best_model", mv.version)
+            logger.info("Модель зареєстровано: iris-classifier v%s (alias: best_model)", mv.version)
 
         logger.info("Готово! Виконано %d запусків.", len(results))
 
