@@ -193,8 +193,8 @@ kubectl port-forward svc/pushgateway-prometheus-pushgateway -n monitoring 9091:9
 
 # Налаштування доступу до MinIO (S3-сумісне сховище для артефактів MLflow)
 export MLFLOW_S3_ENDPOINT_URL=http://localhost:9000
-export AWS_ACCESS_KEY_ID=minio
-export AWS_SECRET_ACCESS_KEY=minio123
+export AWS_ACCESS_KEY_ID=CHANGEME
+export AWS_SECRET_ACCESS_KEY=CHANGEME
 
 # Встановити залежності тренування
 cd model
@@ -423,7 +423,7 @@ drift_detected_total 1.0
 kubectl port-forward svc/prometheus-operator-grafana -n monitoring 3000:80
 ```
 
-Відкрийте http://localhost:3000, логін: `admin` / `prom-operator`
+Відкрийте http://localhost:3000, логін: `admin` / `CHANGEME`
 
 ### Логи (Loki)
 
@@ -445,6 +445,7 @@ kubectl port-forward svc/prometheus-operator-grafana -n monitoring 3000:80
 
 ```bash
 cd terraform/argocd
+terraform state rm helm_release.argoyes
 terraform destroy
 
 cd ../eks
