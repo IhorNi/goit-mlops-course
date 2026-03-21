@@ -2,7 +2,7 @@ replicaCount: 1
 
 image:
   repository: 552148615075.dkr.ecr.us-east-1.amazonaws.com/aiops-quality-project
-  tag: "v2"
+  tag: "78f6a710"
   pullPolicy: Always
 
 service:
