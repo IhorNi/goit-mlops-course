@@ -49,5 +49,5 @@ variable "app_repo_url" {
 variable "app_repo_branch" {
   description = "Гілка"
   type        = string
-  default     = "master"
+  default     = "final-project"
 }
